@@ -1,5 +1,5 @@
 ---
-version: "0.1"
+version: "0.2-draft"
 name: AI Visibility Audit Standard
 description: >
   Open specification for producing conformant audits of AI search
@@ -31,9 +31,9 @@ scoring:
     warning: 0.5
     fail: 0.0
     not_checked: excluded
-  pillar_formula: "sum(earned) / sum(possible) * 95"
+  pillar_formula: "sum(earned) / sum(possible) * 100"
   overall_formula: "mean(pillar_scores)"
-  pillar_cap: 95
+  pillar_cap: 100
   rounding: "round-half-up to nearest integer"
 
 checks:
@@ -401,6 +401,15 @@ This standard does not:
 - Define a methodology for directly querying generative AI platforms to measure citation rates. That measurement is valuable but depends on unstable third-party APIs and is deferred to a future version.
 - Supersede existing web standards. It references W3C, WHATWG, IETF, and schema.org specifications; it does not replace them.
 
+The following concerns are permanently out of the normative scope of this standard. They are implementation decisions and MUST NOT be encoded as conformance requirements in any version of this document:
+
+- **Responsiveness targets.** How quickly an implementation must detect a change and re-audit.
+- **AFR loop mechanics.** The Automated Fix & Retry cycle — when fixes are deployed, how deployment is verified, and when a follow-up audit is triggered.
+- **Label bands.** The mapping of numeric scores to qualitative labels (e.g., "Good", "Needs Work", "Critical"). Label vocabulary and band boundaries are implementation-defined.
+- **Display rules.** How implementations render scores, badges, sub-score breakdowns, or confidence indicators to end users.
+- **Scan cadences.** The frequency at which implementations re-audit a domain.
+- **Score-change communications.** What notifications or messages an implementation sends when an audit score changes.
+
 ### 1.4 Relationship to other standards
 
 This standard builds on and references, without modifying, the following:
@@ -458,6 +467,55 @@ An audit report that claims conformance MUST declare its level. The three levels
 **Full.** The `standard` level, plus: every check contains the evidence fields declared as `evidence_required`; scoring is present and reproducible from the verdicts using the formulas defined in this document; methodology metadata (engine version, data sources, timestamps per external lookup) is present and complete.
 
 An implementation MAY submit audits at any level. An implementation claiming `full` conformance MUST produce audits that reconcile against the validator with zero errors at the `full` level.
+
+### 2.4 Conformance profiles
+
+This standard defines two **conformance profiles** that describe distinct scoring models. A conformant audit report MUST declare its profile. The `profile` field is required at the `standard` and `full` conformance levels.
+
+#### Core profile
+
+The Core profile corresponds to the formula defined in §6.4 and §6.5: the checks defined in this document, scored as `sum(earned) / sum(possible) * 100` per pillar, on a 0–100 scale.
+
+- The Core profile is suitable for any conformant implementation operating solely from a page crawl.
+- Sub-score breakdowns, field-data enrichment, and weighted renormalization are not applicable within the Core profile.
+- A Core-profile pillar in which every scored check passes scores 100. That is a statement about the checks, not about the site: see "What each profile claims" below.
+
+#### Extended profile
+
+The Extended profile supplements the Core checks with a sub-score family, field-data inputs, and weight renormalization (B2: exclusion of null sub-scores from the weighted denominator). Extended pillars are scored 0–100.
+
+- The Extended profile is an additive layer. It MUST include all Core checks and MUST NOT contradict Core check verdicts.
+- Sub-scores are defined by the implementing engine and MUST be included in audit output as `scoring.sub_scores`.
+- Field-data sub-scores (those derived from external lookups rather than synthetic crawl) MUST carry `measurement_type: field` in their sub-score metadata.
+- Weight renormalization under Extended: sub-scores with null input data are excluded from both the numerator and denominator of the weighted average (see §6.4 for the Core formula; the Extended formula substitutes active sub-score weight sums).
+- Both profiles score 0–100. An Extended-profile score reflects a different measurement model, not a relaxed or a stricter standard.
+- A fabricated Extended-profile score — one that claims Extended scoring without providing the required sub-score data — is a conformance violation.
+
+#### Profile declaration
+
+The `profile` field MUST appear at the top level of the audit report alongside `standard_version`. Validator rule `profile-declared` (VALIDATOR.md §3.13) enforces this requirement. It takes one of two forms:
+
+- a single string, `"core"` or `"extended"`, when every pillar is scored under the same profile; or
+- an object naming the profile of each pillar, when they differ:
+
+```json
+"profile": { "seo": "core", "aeo": "core", "geo": "extended" }
+```
+
+Profiles are declared **per pillar** because the evidence available differs per pillar. An implementation can verify a site's on-page checks from a crawl today, while having measured AI answers for the same site and no ranking or backlink data at all. Declaring one profile for the whole report would force it either to understate what it measured or to overstate it. A pillar declared `"extended"` MUST meet every Extended requirement above for that pillar; a pillar declared `"core"` MUST be scored by §6.4 alone.
+
+#### What each profile claims
+
+The two profiles answer different questions, and a report MUST NOT present one as the other.
+
+- A **Core** pillar score is a **readiness** claim: the site passes the checks that make it readable, indexable and quotable. It is computed from the site itself, is reproducible by any party, and moves when the site is changed. It says nothing about whether the site ranks, is shown in an answer surface, or is cited. A new site with no visitors can hold a high Core score honestly.
+- An **Extended** pillar score is an **outcome** claim: it includes measurements of what search engines and AI engines actually do with the site. It depends on third-party systems, moves slowly, and is noisier than a readiness score.
+
+An implementation MUST NOT describe a Core pillar score as a measure of ranking, visibility, answer-surface presence or citation performance, in the report or in any presentation of it. (This constrains what is claimed, not how it is displayed: label vocabulary and layout remain out of scope under §1.3.)
+
+Outcome measurements that are not part of a declared Extended pillar MAY be included in a report as evidence alongside a Core score. They MUST then be reported as measurements, with their own `methodology_ref`, and MUST NOT alter the Core pillar score.
+
+Measurements of AI engine answers (citation rate, mention rate, share of voice) are outcome measurements and MUST follow `ai-answer-measurement/v0.1` wherever they appear.
 
 ---
 
@@ -1042,10 +1100,10 @@ For each pillar P, the pillar score is:
 ```
 pillar_score(P) = ( sum(earned for all checks in P with scored verdicts)
                   / sum(possible for all checks in P with scored verdicts) )
-                  * 95
+                  * 100
 ```
 
-The multiplier 95 is the pillar cap. A pillar in which every check passes produces a pillar score of 95, not 100. This cap is deliberate and is discussed in §6.7.
+A pillar in which every scored check passes produces a pillar score of 100. Versions before v0.2 multiplied by 95; see §6.7.
 
 If every check in a pillar has verdict `not_checked`, the pillar score is `null` and the pillar is excluded from the overall score calculation.
 
@@ -1057,17 +1115,38 @@ The overall score is the arithmetic mean of the pillar scores that are not `null
 overall_score = mean(pillar_score(P) for P in [seo, aeo, geo] where pillar_score(P) is not null)
 ```
 
-The overall score uses the same pillar cap of 95 by virtue of inheriting it from the pillar scores.
+The overall score is on the same 0–100 scale as the pillar scores.
 
 ### 6.6 Rounding
 
 All displayed scores MUST be rounded to the nearest integer using round-half-up. Intermediate calculations MUST be performed at full precision. An implementation that rounds intermediates and then sums will produce reports that fail the `scoring-consistent` lint rule.
 
-### 6.7 Why the pillar cap is 95
+### 6.7 The pillar scale, and why the 95 cap was removed
 
-No implementation achieves 100 on this standard, by design. The pillar cap of 95 reflects the fact that the twenty checks in v0.1.1 are necessary but not sufficient for any real site's AI visibility — a site that scores 95 across all three pillars has passed every measurable structural check, but there remain unmeasurable factors (content quality, editorial credibility, inbound reference velocity, platform-specific citation history) that this standard does not claim to capture.
+Versions 0.1 and 0.1.1 capped every pillar at 95, on the reasoning that the checks are necessary but not sufficient: a site that passes every check has not thereby achieved everything that matters, so no report should say 100.
 
-The gap between 95 and 100 is the gap between this standard and the truth. It is not a flaw; it is an acknowledgement. Any tool that produces 100/100 scores is overclaiming.
+v0.2 removes the cap (editor's decision, 9 September 2026). The reasoning behind it was sound but the mechanism was wrong. A cap makes the arithmetic say something the checks do not: a site that passes everything is told it lost five points to nothing it can find or fix, and two profiles with different ceilings cannot be compared at all. What the cap was trying to say is now said directly, as a rule about claims (§2.4): a Core pillar score is a readiness claim, 100 means every readiness check passed, and it MUST NOT be presented as a measure of visibility or performance.
+
+**Both profiles use the same scale.** A Core 100 and an Extended 100 are still not the same claim, and implementations MUST NOT present them as equivalent: the first says every readiness check passed, the second that every measured outcome sub-score is at its maximum. See §2.4 and ADR Decisions 16 and 17. Reports produced under v0.1.x with the 95 multiplier are identified by their `standard_version` and MUST NOT be compared with v0.2 scores without rescaling.
+
+### 6.8 Site-level roll-up (v0.2 proposal)
+
+The checks in §5 are defined against a single audited URL. An audit that crawls many pages produces many verdicts for the same check, and how they are combined changes the score more than any weight does. Scoring every page's verdict separately holds a site to requirements no site should meet: a login page has no FAQ, and counting that as a failure lowers the score of a site whose FAQ page is exemplary.
+
+A multi-page audit MUST reduce each check to **one site-level verdict** before applying §6.3–§6.4, using the roll-up rule assigned to the check, and MUST record which rule was used. Per-page verdicts remain in the report as evidence.
+
+| Rule | Site-level verdict | Used for |
+|---|---|---|
+| `page_average` | The mean of the pages' verdict points (§6.2) is the fraction of the check's points earned. The displayed verdict is the worst page's. | Properties every page should have: title, meta description, canonical, image alt text. |
+| `best_page` | The best page's verdict. | Content a site needs somewhere, not everywhere: FAQ content and FAQ markup. |
+| `aggregate` | Counts are summed across pages and judged against the check's thresholds. | Countable features spread across a site: question-style headings. |
+| `homepage_primary` | The home page's verdict; if the home page was not judged, the best other page's. | What a site says about itself as a whole: its opening statement, its organisation markup. |
+| `site_wide` | The worst page's verdict. | Properties one failure breaks: HTTPS. |
+| `external_lookup` | One verdict per audit, however many pages repeat the lookup. | Checks answered by a third party, not by a page. |
+
+Pages that return an error, or that declare `noindex`, MUST be excluded from roll-up: they are not offered to search or AI engines and say nothing about the site's readiness. The assignment of rules to checks is part of the scoring methodology and falls under `methodology_ref` (§7.4): changing it MUST increment the reference.
+
+*Status: proposal. The reference implementation applies these rules today (its engine reports methodology `5.0`); the assignment of a rule to each §5 check is to be fixed in this section before ratification.*
 
 ---
 
@@ -1155,6 +1234,33 @@ The `overall_score_semantics` requirement exists to prevent the score from being
 
 Implementations MAY include additional checks beyond the twenty defined here. Such checks MUST be namespaced outside the three pillar prefixes (for example, `ext.vendor.custom_check`). Non-standard checks MUST NOT contribute to pillar or overall scores. A validator encountering a non-standard check will emit an `info`-severity finding, not an error.
 
+### 7.4 Confidence and methodology reference
+
+At the `full` conformance level, audit reports MUST include two additional top-level fields: `confidence` and `methodology_ref`.
+
+**`confidence`** is a string enum with two values:
+
+- `"high"` — all in-scope checks at the claimed conformance level were evaluated with their primary detection method; no `not_checked` verdicts appear for reasons attributable to implementation limitations (network error and unauthenticated-mode `connected` checks are exempt).
+- `"low"` — one or more in-scope checks were evaluated with a proxy or fallback detection method, or the audit is partial (see §8.2) for reasons beyond the defined exemptions.
+
+Implementations MAY define sub-levels (e.g., `"medium"`) in their own schema extensions, but MUST map to `"high"` or `"low"` in the standard `confidence` field for cross-implementation comparability.
+
+**`methodology_ref`** is a string in the format `"<engine-id>/v<major>.<minor>"` that identifies the scoring engine and version used to produce the audit. The reference MUST be stable: the same `methodology_ref` value MUST produce the same score from the same verdicts on any conformant implementation declaring it. When the scoring methodology changes materially — new weights, new sub-score families, a changed pillar formula — the `methodology_ref` MUST be incremented.
+
+Example:
+
+```json
+{
+  "standard_version": "0.1",
+  "profile": "extended",
+  "confidence": "high",
+  "methodology_ref": "seo-scoring/v0.1",
+  ...
+}
+```
+
+Validator rule `methodology-ref-present` (VALIDATOR.md §3.12) enforces the presence of `methodology_ref` at the `full` level. The `confidence` field is required at `full`; at `standard` it is optional but RECOMMENDED.
+
 ---
 
 ## 8. Truncation and confidence
@@ -1181,6 +1287,40 @@ The minimum data required to produce a meaningful score is:
 - Coverage of at least one `high`-impact check.
 
 An implementation SHOULD refuse to emit a score for audits below this threshold, and SHOULD emit only the individual check verdicts, with a note that the score is not computable.
+
+### 8.5 Per-check `measured_at`
+
+At the `full` conformance level, every check entry MUST include a `measured_at` field: an ISO 8601 timestamp recording when the check's primary evidence was collected. This is distinct from the top-level `timestamp`, which records when the audit report was assembled.
+
+`measured_at` is particularly important for checks that involve external lookups (`external_lookup` and `gbp_api` detection methods), where the evidence may have been cached or collected in a prior session. For `lab` checks performed in a single synchronous crawl, `measured_at` MAY equal the top-level `timestamp`.
+
+Example:
+
+```json
+"geo.directory_presence": {
+  "verdict": "pass",
+  "measured_at": "2026-05-20T10:30:14Z",
+  "evidence": { ... }
+}
+```
+
+The `measured_at` field enables downstream consumers to detect stale verdicts (see §8.6) and to reconstruct the audit's evidence freshness profile.
+
+### 8.6 Verdict validity windows
+
+A verdict's evidentiary basis expires after a defined period. A verdict whose `measured_at` exceeds its validity window is **stale**. Stale verdicts MUST NOT be presented as current without explicit disclosure.
+
+Validity windows by measurement type:
+
+| Measurement type | Validity window |
+|---|---|
+| `lab` | 90 days |
+| `field` | 30 days |
+| `connected` | 30 days |
+
+An audit report containing one or more stale verdicts (at the time of consumption, not at the time of report generation) MUST be flagged by the validator with the `stale-verdict` finding (VALIDATOR.md §3.11). Implementations consuming stored audit reports MUST check `measured_at` against the consumption timestamp before presenting scores.
+
+A re-audit that refreshes some but not all checks produces a partial-freshness report. Such a report MUST declare `confidence: "low"` (§7.4) regardless of the verdict distribution.
 
 ---
 
@@ -1292,6 +1432,48 @@ An implementation MAY declare additional directories and include them in evidenc
 
 ## Appendix B — Change log
 
+### v0.2-draft, revision 2 — 2026-11-26
+
+Proposal. Not yet released. Adds to the 10 October draft below.
+
+**Added.**
+
+- §2.4 Profile declaration: `profile` may be an object naming the profile of each pillar (`{"seo": "core", "aeo": "core", "geo": "extended"}`) as well as a single string. The reference implementation scores SEO and AEO from crawl checks and GEO from measured AI answers; a single profile could not describe it truthfully (ADR Decision 17).
+- §2.4 "What each profile claims": a Core pillar score is a readiness claim, an Extended pillar score an outcome claim. A Core score MUST NOT be described as a measure of ranking, visibility or citation performance. Outcome measurements MAY accompany a Core score as evidence without altering it.
+- New specification `ai-answer-measurement/v0.1`: the measurement contract for citation rate, mention rate and share of voice. Referenced normatively from §2.4.
+
+**Resolved in this revision** (editor's decisions of 9 September 2026, confirmed 26 November 2026): the pillar cap of 95 is removed, and both profiles score 0–100 (§6.4, §6.7; front matter `pillar_formula` and `pillar_cap`); the validity window for `field` and `connected` verdicts is 30 days, not 60 (§8.6). **Breaking:** a v0.1.x report rescored under v0.2 rises by a factor of 100/95.
+
+**Still open:** reconciliation of the §5 check list and impact bands with the reference implementation, and the assignment of a roll-up rule to each check (§6.8).
+
+### v0.2-draft — 2026-10-10
+
+Proposal. Not yet released. Changes listed here are open for review and subject to revision.
+
+**Added.**
+
+- §1.3 Non-goals extended with a permanent out-of-scope list: responsiveness targets, AFR loop mechanics, label bands, display rules, scan cadences, and score-change communications are non-normative and MUST NOT be encoded as conformance requirements (D5 — scope guardrails).
+- §2.4 Conformance profiles: Core and Extended. Core uses the twenty lab checks with the existing formula and cap 95. Extended adds sub-score families, field-data inputs, and weight renormalization with cap 100. `profile` field required at `standard` and `full` levels. Resolves the two-model ambiguity identified in ADR Decision 16 (D3).
+- §6.7 Core/Extended cap asymmetry note: explains that 95 (Core) and 100 (Extended) are not equivalent claims and MUST NOT be presented as such (D4).
+- §7.4 `confidence` and `methodology_ref` as required fields at the `full` conformance level. `confidence: "high" | "low"` encodes whether the primary detection method was used for all in-scope checks. `methodology_ref` is a stable engine-version identifier; it MUST be incremented when the scoring methodology changes (D2).
+- §8.5 Per-check `measured_at` field: ISO 8601 timestamp of evidence collection, required at the `full` level. Enables downstream consumers to detect stale verdicts independently of the top-level report timestamp (D1).
+- §8.6 Verdict validity windows: `lab` 90 days, `field` and `connected` 60 days. Verdicts exceeding their window are stale; validator rule `stale-verdict` flags them. Partial-freshness reports (some checks refreshed, others stale) MUST declare `confidence: "low"` (D1).
+- VALIDATOR.md: rules `stale-verdict` (3.11), `methodology-ref-present` (3.12), `profile-declared` (3.13). Rule summary table updated.
+- `audit-report.schema.json`: `profile`, `measured_at`, `confidence`, `methodology_ref` properties added.
+- ADR Decision 16 (methodology-adr/v0.1.md): conformance profiles rationale and consequences.
+
+**Changed.**
+
+- Front matter `version` bumped to `"0.2-draft"`. This document supersedes v0.1.1 when ratified.
+- §2.3 Conformance levels prose unchanged; §2.4 is a new additive section.
+- Appendix B: this entry.
+
+**Breaking changes.** `profile` is required at `standard` and `full` levels; existing v0.1.x audit reports lacking `profile` will fail the `profile-declared` validator rule under v0.2. **Migration:** add `"profile": "core"` to any existing audit report that uses the §6.4 formula.
+
+**Migration guide.** Implementations using only the §6.4/§6.5 scoring formula declare `"profile": "core"`. Implementations using sub-score families with weight renormalization declare `"profile": "extended"`. No check IDs, verdict vocabulary, impact bands, or pillar assignments have changed.
+
+---
+
 ### v0.1.1 — 2026-05-20
 
 Documentation updates.
@@ -1386,4 +1568,4 @@ Conformant implementations MUST return `not_checked` for `connected` checks when
 
 *— End of document —*
 
-*AI Visibility Audit Standard v0.1.1 · Cloud WiFi Limited · CC-BY 4.0 · Published 2026-04-23 · Updated 2026-05-20*
+*AI Visibility Audit Standard v0.2-draft · Cloud WiFi Limited · CC-BY 4.0 · Published 2026-04-23 · Updated 2026-10-10*

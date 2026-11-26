@@ -7,6 +7,73 @@ Specifications use a `v{major}.{minor}` version scheme (see GOVERNANCE.md §3).
 
 ---
 
+## [v0.2-draft, revision 2] — 2026-11-26
+
+Proposal. Pending ratification. Builds on the 10 October draft below.
+
+### Why
+
+A review of the FixMySEO reference implementation found it followed neither STANDARD.md's check list nor the SEO and AEO sub-score specifications, and that its AI-citation figures counted an engine repeating the question as a citation. This revision makes the standard describe scoring that can be implemented honestly today, and states what must be reconciled before ratification.
+
+### Added
+
+- **`ai-answer-measurement/v0.1` (new specification):** the measurement contract for citation rate, mention rate and share of voice. Recorded and labelled prompt corpus; evidence classes (`source_list`, `text_mention`); the echo rule; repeated sampling; denominators over measurable observations; no silent loss of failed runs; sample tiers (`exploratory` below 50 distinct questions per engine); per-engine reporting; same-rule counting for share of voice.
+- **Profiles per pillar (STANDARD.md §2.4):** `profile` may be an object, e.g. `{"seo": "core", "aeo": "core", "geo": "extended"}`.
+- **What each profile claims (STANDARD.md §2.4):** Core is a readiness claim, Extended an outcome claim. A Core pillar score MUST NOT be described as ranking, visibility or citation performance. Outcome measurements may accompany a Core score as evidence without altering it.
+- **Site-level roll-up (STANDARD.md §6.8, proposal):** one site-level verdict per check, by a declared rule (`page_average`, `best_page`, `aggregate`, `homepage_primary`, `site_wide`, `external_lookup`); error and `noindex` pages excluded.
+- **ADR Decision 17 (methodology-adr/v0.1.md):** readiness and outcomes; Core is the scored profile for all audits; `seo-scoring` and `aeo-scoring` remain the Extended methodologies; Decision 8 reconciled with the Core `aeo.faq_schema` check.
+
+### Changed
+
+- `audit-report.schema.json`: `profile` accepts a string or a per-pillar object.
+- VALIDATOR.md rule `profile-declared`: accepts the per-pillar form; `scoring-consistent` applies per pillar.
+- `geo-scoring/v0.1`: citation-rate method now points to the measurement contract; canonical URL corrected.
+- `aeo-scoring/v0.1`: remaining MakeitSEO branding and `makeitseo-standards` URLs corrected (S4/S6 were not applied to this file); note added on `aeo.faq_schema` under the Core profile.
+
+### Resolved (editor, 26 November 2026)
+
+- **Pillar cap removed.** Both profiles score 0–100 (STANDARD.md §6.4, §6.7; front matter). Supersedes the 95/100 asymmetry of the 10 October draft. **Breaking:** a v0.1.x score rescored under v0.2 rises by a factor of 100/95.
+- **Validity window** for `field` and `connected` verdicts is 30 days, not 60 (STANDARD.md §8.6, VALIDATOR.md `stale-verdict`).
+- **`geo-scoring` citation-rate `scaling_factor` removed.** The sub-score is the raw rate over measurable observations.
+- **Sample size.** The reference implementation's sweeps (8 to 32 questions per engine) are `exploratory` and labelled so.
+
+### Open before ratification
+
+- Reconcile the §5 check list with the reference implementation's checks and impact bands (ADR Decision 17, Consequences).
+- Assign a roll-up rule to every §5 check (§6.8).
+
+---
+
+## [v0.2-draft] — 2026-10-10
+
+Proposal. Pending ratification. Changes listed here represent the Phase D standard refinements and are open for review.
+
+### Added
+
+- **D5 — Scope guardrails (STANDARD.md §1.3):** Permanent out-of-scope list added to §1.3 Non-goals. The following are non-normative and MUST NOT become conformance requirements in any version: responsiveness targets, AFR loop mechanics, label bands, display rules, scan cadences, score-change comms.
+- **D3 — Conformance profiles (STANDARD.md §2.4):** New §2.4 defines Core and Extended conformance profiles. Core = twenty lab checks, `sum(earned)/sum(possible) * 95`, pillar cap 95. Extended = sub-score families, field data, weight renormalisation, cap 100. `profile` field required at `standard` and `full` levels. Resolves two-model ambiguity (see ADR Decision 16 in `methodology-adr/v0.1.md`).
+- **D4 — Core/Extended cap asymmetry (STANDARD.md §6.7):** Note added clarifying that 95 (Core) and 100 (Extended) are not equivalent claims. Implementations MUST NOT present them equivalently.
+- **D2 — `confidence` and `methodology_ref` (STANDARD.md §7.4):** New §7.4 makes `confidence` (`"high"` | `"low"`) and `methodology_ref` (engine-id/version string) required fields at the `full` conformance level. `methodology_ref` MUST be incremented when the scoring methodology changes materially.
+- **D1 — Per-check `measured_at` (STANDARD.md §8.5):** New §8.5 requires each check entry to include `measured_at` (ISO 8601) at the `full` level, recording when that check's evidence was collected.
+- **D1 — Verdict validity windows (STANDARD.md §8.6):** New §8.6 defines validity windows by measurement type: lab 90 days, field/connected 60 days. Stale verdicts MUST be disclosed. Partial-freshness audits MUST declare `confidence: "low"`.
+- **D3 — ADR Decision 16 (methodology-adr/v0.1.md):** Conformance profiles rationale, alternatives considered, consequences (profile-declared, fabricated-verdict extended, Core 95/Extended 100 asymmetry, stale-verdict rules).
+- **VALIDATOR.md rules 3.11–3.13:** `stale-verdict` (warning, §8.6), `methodology-ref-present` (error, §7.4), `profile-declared` (error, §2.4). Rule summary table updated to 13 rules.
+- **audit-report.schema.json:** `profile`, `confidence`, `methodology_ref`, `measured_at`, `scoring.sub_scores` properties added. `standard_version` extended to enum `["0.1", "0.2-draft"]`. Score maximums updated to 100 for Extended profile compatibility.
+
+### Resolved
+
+- **OD3 — freshness floor:** 0.30 (spec value wins; supersedes ADR #9 which stated 0.40).
+
+### Breaking changes
+
+- `profile` field required at `standard` and `full` conformance levels. Existing v0.1.x audits lacking `profile` will fail the `profile-declared` validator rule.
+
+### Migration guide
+
+Add `"profile": "core"` to any existing audit report produced by an implementation using only the §6.4 formula. Implementations using sub-score families with weight renormalisation declare `"profile": "extended"`.
+
+---
+
 ## [v0.1.2] — 2026-09-09
 
 Spec erratum. No weight values, measurement procedures, or verdict definitions changed.

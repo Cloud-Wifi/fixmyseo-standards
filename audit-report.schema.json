@@ -1316,7 +1316,7 @@
           "type": "object"
         },
         "overall_score": {
-          "description": "Overall score. Maximum is 95 for Core profile and 100 for Extended profile (spec §2.4, §6.7).",
+          "description": "Overall score, 0-100 under both profiles from v0.2 (spec §6.5, §6.7). Reports with standard_version 0.1 were capped at 95.",
           "maximum": 100,
           "minimum": 0,
           "type": [
@@ -1333,7 +1333,7 @@
           "additionalProperties": false,
           "properties": {
             "aeo": {
-              "description": "Integer pillar score capped at 95 (Core) or 100 (Extended), or null if pillar is excluded (spec §2.4).",
+              "description": "Integer pillar score, 0-100 under both profiles from v0.2, or null if pillar is excluded (spec §2.4, §6.7).",
               "maximum": 100,
               "minimum": 0,
               "type": [
@@ -1342,7 +1342,7 @@
               ]
             },
             "geo": {
-              "description": "Integer pillar score capped at 95 (Core) or 100 (Extended), or null if pillar is excluded (spec §2.4).",
+              "description": "Integer pillar score, 0-100 under both profiles from v0.2, or null if pillar is excluded (spec §2.4, §6.7).",
               "maximum": 100,
               "minimum": 0,
               "type": [
@@ -1351,7 +1351,7 @@
               ]
             },
             "seo": {
-              "description": "Integer pillar score capped at 95 (Core) or 100 (Extended), or null if pillar is excluded (spec §2.4).",
+              "description": "Integer pillar score, 0-100 under both profiles from v0.2, or null if pillar is excluded (spec §2.4, §6.7).",
               "maximum": 100,
               "minimum": 0,
               "type": [
@@ -1380,7 +1380,7 @@
       "type": "string"
     },
     "profile": {
-      "description": "Conformance profile. 'core' uses the 20 lab checks with pillar cap 95. 'extended' adds sub-score families, field data, and weight renormalization with cap 100. Required at 'standard' and 'full' levels (spec §2.4).",
+      "description": "Conformance profile. 'core' scores the lab checks (a readiness claim). 'extended' adds sub-score families, field data, and weight renormalization (an outcome claim). Both score 0-100. Required at 'standard' and 'full' levels (spec §2.4).",
       "oneOf": [
         { "type": "string", "enum": ["core", "extended"] },
         {

@@ -30,12 +30,16 @@ A review of the FixMySEO reference implementation found it followed neither STAN
 - `geo-scoring/v0.1`: citation-rate method now points to the measurement contract; canonical URL corrected.
 - `aeo-scoring/v0.1`: remaining MakeitSEO branding and `makeitseo-standards` URLs corrected (S4/S6 were not applied to this file); note added on `aeo.faq_schema` under the Core profile.
 
+### Resolved (editor, 26 November 2026)
+
+- **Pillar cap removed.** Both profiles score 0–100 (STANDARD.md §6.4, §6.7; front matter). Supersedes the 95/100 asymmetry of the 10 October draft. **Breaking:** a v0.1.x score rescored under v0.2 rises by a factor of 100/95.
+- **Validity window** for `field` and `connected` verdicts is 30 days, not 60 (STANDARD.md §8.6, VALIDATOR.md `stale-verdict`).
+- **`geo-scoring` citation-rate `scaling_factor` removed.** The sub-score is the raw rate over measurable observations.
+- **Sample size.** The reference implementation's sweeps (8 to 32 questions per engine) are `exploratory` and labelled so.
+
 ### Open before ratification
 
 - Reconcile the §5 check list with the reference implementation's checks and impact bands (ADR Decision 17, Consequences).
-- Core pillar cap: 95 (10 October draft) or removed (decided 9 September 2026).
-- Field/connected validity window: 60 days (10 October draft) or 30 (decided 9 September 2026).
-- `geo-scoring` citation-rate `scaling_factor`: publish the benchmark or remove the factor.
 - Assign a roll-up rule to every §5 check (§6.8).
 
 ---

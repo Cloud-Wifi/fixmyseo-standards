@@ -282,13 +282,13 @@ Each rule specification below contains:
 
 **Severity.** `warning`
 
-**Enforces.** STANDARD.md §6 (Scoring methodology), specifically the formula `pillar_score = sum(earned) / sum(possible) * 95` and `overall_score = mean(pillar_scores)`.
+**Enforces.** STANDARD.md §6 (Scoring methodology), specifically the formula `pillar_score = sum(earned) / sum(possible) * 100` (`* 95` for reports declaring `standard_version` 0.1 or 0.1.1) and `overall_score = mean(pillar_scores)`.
 
 **Trigger.** A claimed score in the audit report cannot be reproduced from the verdicts using the standard's scoring formulas within ±1 (accounting for rounding per STANDARD.md §6.6). The validator computes the expected score independently from the verdicts and compares against the reported score.
 
 **Finding message template.** `Claimed <score_field> = <claimed>, but verdicts reconcile to <expected>. Delta of <delta> exceeds the ±1 rounding tolerance.`
 
-**Note.** This rule is `warning`-severity rather than `error`-severity to accommodate implementations that apply bespoke rounding or display transformations. The rule exists primarily to catch implementations that apply custom weightings, silently drop `not_checked` verdicts incorrectly, or exceed the pillar cap of 95. A consistently-failing `scoring-consistent` finding is strong evidence of a non-conformant scoring implementation.
+**Note.** This rule is `warning`-severity rather than `error`-severity to accommodate implementations that apply bespoke rounding or display transformations. The rule exists primarily to catch implementations that apply custom weightings, silently drop `not_checked` verdicts incorrectly, or score outside 0–100. A consistently-failing `scoring-consistent` finding is strong evidence of a non-conformant scoring implementation.
 
 ### 3.7 level-complete
 
@@ -350,7 +350,7 @@ The `fabricated-verdict` rule extends to Extended-profile audits under STANDARD.
 
 **Enforces.** STANDARD.md §8.6 (Verdict validity windows).
 
-**Trigger.** At the time the validator runs, at least one check's `measured_at` timestamp is older than the validity window for its measurement type: 90 days for `lab`, 60 days for `field` or `connected`. The validator uses the local system clock as the consumption timestamp. This rule fires only when `measured_at` is present on a check; it does not fire when `measured_at` is absent (that is a `schema-conformance` error at the `full` level).
+**Trigger.** At the time the validator runs, at least one check's `measured_at` timestamp is older than the validity window for its measurement type: 90 days for `lab`, 30 days for `field` or `connected`. The validator uses the local system clock as the consumption timestamp. This rule fires only when `measured_at` is present on a check; it does not fire when `measured_at` is absent (that is a `schema-conformance` error at the `full` level).
 
 **Finding message template.** `Check '<check_id>' (measurement_type: <type>) has a stale verdict: measured_at <measured_at> is <age_days> days old. Validity window: <window_days> days.`
 
@@ -382,9 +382,9 @@ The `fabricated-verdict` rule extends to Extended-profile audits under STANDARD.
 
 **Finding message template.** `Field 'profile' is required at the '<level>' conformance level. Value MUST be 'core' or 'extended', or an object naming one of them for each pillar (spec §2.4).`
 
-**Per-pillar scoring.** When `profile` is an object, `scoring-consistent` applies the §6.4 formula and cap to each pillar declared `core`, and the sub-score requirements of §2.4 to each pillar declared `extended`.
+**Per-pillar scoring.** When `profile` is an object, `scoring-consistent` applies the §6.4 formula to each pillar declared `core`, and the sub-score requirements of §2.4 to each pillar declared `extended`.
 
-**Note.** The `profile` field is the mechanism that prevents Core and Extended scores from being silently conflated. An audit with no profile declaration cannot be correctly interpreted by a downstream consumer, because the maximum achievable score differs between the two profiles (95 vs 100). Treating its absence as an `error` reflects this ambiguity.
+**Note.** The `profile` field is the mechanism that prevents Core and Extended scores from being silently conflated. An audit with no profile declaration cannot be correctly interpreted by a downstream consumer, because the two profiles make different claims: readiness (Core) and measured outcomes (Extended). Treating its absence as an `error` reflects this ambiguity.
 
 ### 3.14 Rule summary table
 
@@ -611,7 +611,7 @@ Proposal, not yet released.
 
 **Added.**
 
-- Rule 3.11 `stale-verdict` (warning): fires when a check's `measured_at` is older than its measurement type's validity window (lab 90 days, field/connected 60 days). STANDARD.md §8.6.
+- Rule 3.11 `stale-verdict` (warning): fires when a check's `measured_at` is older than its measurement type's validity window (lab 90 days, field/connected 30 days). STANDARD.md §8.6.
 - Rule 3.12 `methodology-ref-present` (error): fires when `methodology_ref` is absent at the `full` level. STANDARD.md §7.4.
 - Rule 3.13 `profile-declared` (error): fires when `profile` is absent or invalid at the `standard` or `full` level. STANDARD.md §2.4.
 - Extended `fabricated-verdict` trigger: now also fires for Extended-profile audits missing `scoring.sub_scores`. STANDARD.md §2.4.

@@ -31,9 +31,9 @@ scoring:
     warning: 0.5
     fail: 0.0
     not_checked: excluded
-  pillar_formula: "sum(earned) / sum(possible) * 95"
+  pillar_formula: "sum(earned) / sum(possible) * 100"
   overall_formula: "mean(pillar_scores)"
-  pillar_cap: 95
+  pillar_cap: 100
   rounding: "round-half-up to nearest integer"
 
 checks:
@@ -474,21 +474,21 @@ This standard defines two **conformance profiles** that describe distinct scorin
 
 #### Core profile
 
-The Core profile corresponds to the formula defined in §6.4 and §6.5: the twenty lab checks defined in this document, scored as `sum(earned) / sum(possible) * 95` per pillar, with a hard pillar cap of **95**.
+The Core profile corresponds to the formula defined in §6.4 and §6.5: the checks defined in this document, scored as `sum(earned) / sum(possible) * 100` per pillar, on a 0–100 scale.
 
 - The Core profile is suitable for any conformant implementation operating solely from a page crawl.
 - Sub-score breakdowns, field-data enrichment, and weighted renormalization are not applicable within the Core profile.
-- A Core-profile audit report with all checks passing produces a maximum score of 95. A score of 96–100 is not achievable under Core. An implementation that produces a Core-profile score above 95 is non-conformant.
+- A Core-profile pillar in which every scored check passes scores 100. That is a statement about the checks, not about the site: see "What each profile claims" below.
 
 #### Extended profile
 
-The Extended profile supplements the Core checks with a sub-score family, field-data inputs, and weight renormalization (B2: exclusion of null sub-scores from the weighted denominator). The pillar cap for Extended is **100**.
+The Extended profile supplements the Core checks with a sub-score family, field-data inputs, and weight renormalization (B2: exclusion of null sub-scores from the weighted denominator). Extended pillars are scored 0–100.
 
 - The Extended profile is an additive layer. It MUST include all Core checks and MUST NOT contradict Core check verdicts.
 - Sub-scores are defined by the implementing engine and MUST be included in audit output as `scoring.sub_scores`.
 - Field-data sub-scores (those derived from external lookups rather than synthetic crawl) MUST carry `measurement_type: field` in their sub-score metadata.
 - Weight renormalization under Extended: sub-scores with null input data are excluded from both the numerator and denominator of the weighted average (see §6.4 for the Core formula; the Extended formula substitutes active sub-score weight sums).
-- The Extended profile allows scores above 95 because sub-score enrichment can provide evidence that the Core checks — being structural proxies — undercount. An Extended-profile score reflects a richer measurement model, not a relaxed standard.
+- Both profiles score 0–100. An Extended-profile score reflects a different measurement model, not a relaxed or a stricter standard.
 - A fabricated Extended-profile score — one that claims Extended scoring without providing the required sub-score data — is a conformance violation.
 
 #### Profile declaration
@@ -1100,10 +1100,10 @@ For each pillar P, the pillar score is:
 ```
 pillar_score(P) = ( sum(earned for all checks in P with scored verdicts)
                   / sum(possible for all checks in P with scored verdicts) )
-                  * 95
+                  * 100
 ```
 
-The multiplier 95 is the pillar cap. A pillar in which every check passes produces a pillar score of 95, not 100. This cap is deliberate and is discussed in §6.7.
+A pillar in which every scored check passes produces a pillar score of 100. Versions before v0.2 multiplied by 95; see §6.7.
 
 If every check in a pillar has verdict `not_checked`, the pillar score is `null` and the pillar is excluded from the overall score calculation.
 
@@ -1115,19 +1115,19 @@ The overall score is the arithmetic mean of the pillar scores that are not `null
 overall_score = mean(pillar_score(P) for P in [seo, aeo, geo] where pillar_score(P) is not null)
 ```
 
-The overall score uses the same pillar cap of 95 by virtue of inheriting it from the pillar scores.
+The overall score is on the same 0–100 scale as the pillar scores.
 
 ### 6.6 Rounding
 
 All displayed scores MUST be rounded to the nearest integer using round-half-up. Intermediate calculations MUST be performed at full precision. An implementation that rounds intermediates and then sums will produce reports that fail the `scoring-consistent` lint rule.
 
-### 6.7 Why the pillar cap is 95
+### 6.7 The pillar scale, and why the 95 cap was removed
 
-No implementation achieves 100 on this standard, by design. The pillar cap of 95 reflects the fact that the twenty checks in v0.1.1 are necessary but not sufficient for any real site's AI visibility — a site that scores 95 across all three pillars has passed every measurable structural check, but there remain unmeasurable factors (content quality, editorial credibility, inbound reference velocity, platform-specific citation history) that this standard does not claim to capture.
+Versions 0.1 and 0.1.1 capped every pillar at 95, on the reasoning that the checks are necessary but not sufficient: a site that passes every check has not thereby achieved everything that matters, so no report should say 100.
 
-The gap between 95 and 100 is the gap between this standard and the truth. It is not a flaw; it is an acknowledgement. Any tool that produces 100/100 scores is overclaiming.
+v0.2 removes the cap (editor's decision, 9 September 2026). The reasoning behind it was sound but the mechanism was wrong. A cap makes the arithmetic say something the checks do not: a site that passes everything is told it lost five points to nothing it can find or fix, and two profiles with different ceilings cannot be compared at all. What the cap was trying to say is now said directly, as a rule about claims (§2.4): a Core pillar score is a readiness claim, 100 means every readiness check passed, and it MUST NOT be presented as a measure of visibility or performance.
 
-**Core/Extended cap asymmetry.** The Core profile cap of 95 and the Extended profile cap of 100 are intentionally different. This asymmetry reflects a difference in model completeness, not a difference in standards. Core measures structural eligibility from a synthetic crawl; the 95 cap acknowledges the remaining unmeasured factors. Extended incorporates sub-score families and field-data enrichment that reduce (but do not eliminate) that gap; the 100 cap reflects the Extended model's broader coverage, not a claim that a 100-scoring site achieves perfect AI visibility. A 100 under Extended and a 95 under Core are not the same claim, and implementations MUST NOT present them equivalently. See §2.4 and ADR Decision 16.
+**Both profiles use the same scale.** A Core 100 and an Extended 100 are still not the same claim, and implementations MUST NOT present them as equivalent: the first says every readiness check passed, the second that every measured outcome sub-score is at its maximum. See §2.4 and ADR Decisions 16 and 17. Reports produced under v0.1.x with the 95 multiplier are identified by their `standard_version` and MUST NOT be compared with v0.2 scores without rescaling.
 
 ### 6.8 Site-level roll-up (v0.2 proposal)
 
@@ -1315,8 +1315,8 @@ Validity windows by measurement type:
 | Measurement type | Validity window |
 |---|---|
 | `lab` | 90 days |
-| `field` | 60 days |
-| `connected` | 60 days |
+| `field` | 30 days |
+| `connected` | 30 days |
 
 An audit report containing one or more stale verdicts (at the time of consumption, not at the time of report generation) MUST be flagged by the validator with the `stale-verdict` finding (VALIDATOR.md §3.11). Implementations consuming stored audit reports MUST check `measured_at` against the consumption timestamp before presenting scores.
 
@@ -1442,7 +1442,9 @@ Proposal. Not yet released. Adds to the 10 October draft below.
 - §2.4 "What each profile claims": a Core pillar score is a readiness claim, an Extended pillar score an outcome claim. A Core score MUST NOT be described as a measure of ranking, visibility or citation performance. Outcome measurements MAY accompany a Core score as evidence without altering it.
 - New specification `ai-answer-measurement/v0.1`: the measurement contract for citation rate, mention rate and share of voice. Referenced normatively from §2.4.
 
-**Open questions carried by this revision** (see CHANGELOG): the Core pillar cap (95 here; removal was decided on 9 September 2026 and is not yet applied), the field/connected validity window (60 days here; 30 was decided), and the impact band of `aeo.faq_schema`.
+**Resolved in this revision** (editor's decisions of 9 September 2026, confirmed 26 November 2026): the pillar cap of 95 is removed, and both profiles score 0–100 (§6.4, §6.7; front matter `pillar_formula` and `pillar_cap`); the validity window for `field` and `connected` verdicts is 30 days, not 60 (§8.6). **Breaking:** a v0.1.x report rescored under v0.2 rises by a factor of 100/95.
+
+**Still open:** reconciliation of the §5 check list and impact bands with the reference implementation, and the assignment of a roll-up rule to each check (§6.8).
 
 ### v0.2-draft — 2026-10-10
 

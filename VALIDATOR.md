@@ -378,9 +378,11 @@ The `fabricated-verdict` rule extends to Extended-profile audits under STANDARD.
 
 **Enforces.** STANDARD.md §2.4 (Conformance profiles — `profile` field required at `standard` and `full` levels).
 
-**Trigger.** The audit report is validated at the `standard` or `full` conformance level and the top-level `profile` field is absent, or is present with a value that is neither `"core"` nor `"extended"`.
+**Trigger.** The audit report is validated at the `standard` or `full` conformance level and the top-level `profile` field is absent, or is present with a value that is neither the string `"core"` or `"extended"` nor an object giving one of those two values for each of `seo`, `aeo` and `geo` (v0.2-draft revision 2: profiles may be declared per pillar).
 
-**Finding message template.** `Field 'profile' is required at the '<level>' conformance level. Value MUST be 'core' or 'extended' (spec §2.4).`
+**Finding message template.** `Field 'profile' is required at the '<level>' conformance level. Value MUST be 'core' or 'extended', or an object naming one of them for each pillar (spec §2.4).`
+
+**Per-pillar scoring.** When `profile` is an object, `scoring-consistent` applies the §6.4 formula and cap to each pillar declared `core`, and the sub-score requirements of §2.4 to each pillar declared `extended`.
 
 **Note.** The `profile` field is the mechanism that prevents Core and Extended scores from being silently conflated. An audit with no profile declaration cannot be correctly interpreted by a downstream consumer, because the maximum achievable score differs between the two profiles (95 vs 100). Treating its absence as an `error` reflects this ambiguity.
 

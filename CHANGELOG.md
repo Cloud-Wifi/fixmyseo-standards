@@ -7,6 +7,39 @@ Specifications use a `v{major}.{minor}` version scheme (see GOVERNANCE.md §3).
 
 ---
 
+## [v0.2-draft, revision 2] — 2026-11-26
+
+Proposal. Pending ratification. Builds on the 10 October draft below.
+
+### Why
+
+A review of the FixMySEO reference implementation found it followed neither STANDARD.md's check list nor the SEO and AEO sub-score specifications, and that its AI-citation figures counted an engine repeating the question as a citation. This revision makes the standard describe scoring that can be implemented honestly today, and states what must be reconciled before ratification.
+
+### Added
+
+- **`ai-answer-measurement/v0.1` (new specification):** the measurement contract for citation rate, mention rate and share of voice. Recorded and labelled prompt corpus; evidence classes (`source_list`, `text_mention`); the echo rule; repeated sampling; denominators over measurable observations; no silent loss of failed runs; sample tiers (`exploratory` below 50 distinct questions per engine); per-engine reporting; same-rule counting for share of voice.
+- **Profiles per pillar (STANDARD.md §2.4):** `profile` may be an object, e.g. `{"seo": "core", "aeo": "core", "geo": "extended"}`.
+- **What each profile claims (STANDARD.md §2.4):** Core is a readiness claim, Extended an outcome claim. A Core pillar score MUST NOT be described as ranking, visibility or citation performance. Outcome measurements may accompany a Core score as evidence without altering it.
+- **Site-level roll-up (STANDARD.md §6.8, proposal):** one site-level verdict per check, by a declared rule (`page_average`, `best_page`, `aggregate`, `homepage_primary`, `site_wide`, `external_lookup`); error and `noindex` pages excluded.
+- **ADR Decision 17 (methodology-adr/v0.1.md):** readiness and outcomes; Core is the scored profile for all audits; `seo-scoring` and `aeo-scoring` remain the Extended methodologies; Decision 8 reconciled with the Core `aeo.faq_schema` check.
+
+### Changed
+
+- `audit-report.schema.json`: `profile` accepts a string or a per-pillar object.
+- VALIDATOR.md rule `profile-declared`: accepts the per-pillar form; `scoring-consistent` applies per pillar.
+- `geo-scoring/v0.1`: citation-rate method now points to the measurement contract; canonical URL corrected.
+- `aeo-scoring/v0.1`: remaining MakeitSEO branding and `makeitseo-standards` URLs corrected (S4/S6 were not applied to this file); note added on `aeo.faq_schema` under the Core profile.
+
+### Open before ratification
+
+- Reconcile the §5 check list with the reference implementation's checks and impact bands (ADR Decision 17, Consequences).
+- Core pillar cap: 95 (10 October draft) or removed (decided 9 September 2026).
+- Field/connected validity window: 60 days (10 October draft) or 30 (decided 9 September 2026).
+- `geo-scoring` citation-rate `scaling_factor`: publish the benchmark or remove the factor.
+- Assign a roll-up rule to every §5 check (§6.8).
+
+---
+
 ## [v0.2-draft] — 2026-10-10
 
 Proposal. Pending ratification. Changes listed here represent the Phase D standard refinements and are open for review.

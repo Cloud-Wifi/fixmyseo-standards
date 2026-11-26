@@ -1381,8 +1381,20 @@
     },
     "profile": {
       "description": "Conformance profile. 'core' uses the 20 lab checks with pillar cap 95. 'extended' adds sub-score families, field data, and weight renormalization with cap 100. Required at 'standard' and 'full' levels (spec §2.4).",
-      "enum": ["core", "extended"],
-      "type": "string"
+      "oneOf": [
+        { "type": "string", "enum": ["core", "extended"] },
+        {
+          "type": "object",
+          "description": "Profile of each pillar, when they differ (spec §2.4, ADR Decision 17).",
+          "required": ["seo", "aeo", "geo"],
+          "additionalProperties": false,
+          "properties": {
+            "seo": { "enum": ["core", "extended"] },
+            "aeo": { "enum": ["core", "extended"] },
+            "geo": { "enum": ["core", "extended"] }
+          }
+        }
+      ]
     },
     "confidence": {
       "description": "Evidence completeness indicator. 'high' = all in-scope checks used primary detection method. 'low' = one or more checks used a proxy/fallback, or audit is partial. Required at 'full' level (spec §7.4).",

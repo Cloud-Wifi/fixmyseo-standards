@@ -493,7 +493,29 @@ The Extended profile supplements the Core checks with a sub-score family, field-
 
 #### Profile declaration
 
-The `profile` field MUST be one of `"core"` or `"extended"` and MUST appear at the top level of the audit report alongside `standard_version`. Validator rule `profile-declared` (VALIDATOR.md §3.13) enforces this requirement.
+The `profile` field MUST appear at the top level of the audit report alongside `standard_version`. Validator rule `profile-declared` (VALIDATOR.md §3.13) enforces this requirement. It takes one of two forms:
+
+- a single string, `"core"` or `"extended"`, when every pillar is scored under the same profile; or
+- an object naming the profile of each pillar, when they differ:
+
+```json
+"profile": { "seo": "core", "aeo": "core", "geo": "extended" }
+```
+
+Profiles are declared **per pillar** because the evidence available differs per pillar. An implementation can verify a site's on-page checks from a crawl today, while having measured AI answers for the same site and no ranking or backlink data at all. Declaring one profile for the whole report would force it either to understate what it measured or to overstate it. A pillar declared `"extended"` MUST meet every Extended requirement above for that pillar; a pillar declared `"core"` MUST be scored by §6.4 alone.
+
+#### What each profile claims
+
+The two profiles answer different questions, and a report MUST NOT present one as the other.
+
+- A **Core** pillar score is a **readiness** claim: the site passes the checks that make it readable, indexable and quotable. It is computed from the site itself, is reproducible by any party, and moves when the site is changed. It says nothing about whether the site ranks, is shown in an answer surface, or is cited. A new site with no visitors can hold a high Core score honestly.
+- An **Extended** pillar score is an **outcome** claim: it includes measurements of what search engines and AI engines actually do with the site. It depends on third-party systems, moves slowly, and is noisier than a readiness score.
+
+An implementation MUST NOT describe a Core pillar score as a measure of ranking, visibility, answer-surface presence or citation performance, in the report or in any presentation of it. (This constrains what is claimed, not how it is displayed: label vocabulary and layout remain out of scope under §1.3.)
+
+Outcome measurements that are not part of a declared Extended pillar MAY be included in a report as evidence alongside a Core score. They MUST then be reported as measurements, with their own `methodology_ref`, and MUST NOT alter the Core pillar score.
+
+Measurements of AI engine answers (citation rate, mention rate, share of voice) are outcome measurements and MUST follow `ai-answer-measurement/v0.1` wherever they appear.
 
 ---
 
@@ -1107,6 +1129,25 @@ The gap between 95 and 100 is the gap between this standard and the truth. It is
 
 **Core/Extended cap asymmetry.** The Core profile cap of 95 and the Extended profile cap of 100 are intentionally different. This asymmetry reflects a difference in model completeness, not a difference in standards. Core measures structural eligibility from a synthetic crawl; the 95 cap acknowledges the remaining unmeasured factors. Extended incorporates sub-score families and field-data enrichment that reduce (but do not eliminate) that gap; the 100 cap reflects the Extended model's broader coverage, not a claim that a 100-scoring site achieves perfect AI visibility. A 100 under Extended and a 95 under Core are not the same claim, and implementations MUST NOT present them equivalently. See §2.4 and ADR Decision 16.
 
+### 6.8 Site-level roll-up (v0.2 proposal)
+
+The checks in §5 are defined against a single audited URL. An audit that crawls many pages produces many verdicts for the same check, and how they are combined changes the score more than any weight does. Scoring every page's verdict separately holds a site to requirements no site should meet: a login page has no FAQ, and counting that as a failure lowers the score of a site whose FAQ page is exemplary.
+
+A multi-page audit MUST reduce each check to **one site-level verdict** before applying §6.3–§6.4, using the roll-up rule assigned to the check, and MUST record which rule was used. Per-page verdicts remain in the report as evidence.
+
+| Rule | Site-level verdict | Used for |
+|---|---|---|
+| `page_average` | The mean of the pages' verdict points (§6.2) is the fraction of the check's points earned. The displayed verdict is the worst page's. | Properties every page should have: title, meta description, canonical, image alt text. |
+| `best_page` | The best page's verdict. | Content a site needs somewhere, not everywhere: FAQ content and FAQ markup. |
+| `aggregate` | Counts are summed across pages and judged against the check's thresholds. | Countable features spread across a site: question-style headings. |
+| `homepage_primary` | The home page's verdict; if the home page was not judged, the best other page's. | What a site says about itself as a whole: its opening statement, its organisation markup. |
+| `site_wide` | The worst page's verdict. | Properties one failure breaks: HTTPS. |
+| `external_lookup` | One verdict per audit, however many pages repeat the lookup. | Checks answered by a third party, not by a page. |
+
+Pages that return an error, or that declare `noindex`, MUST be excluded from roll-up: they are not offered to search or AI engines and say nothing about the site's readiness. The assignment of rules to checks is part of the scoring methodology and falls under `methodology_ref` (§7.4): changing it MUST increment the reference.
+
+*Status: proposal. The reference implementation applies these rules today (its engine reports methodology `5.0`); the assignment of a rule to each §5 check is to be fixed in this section before ratification.*
+
 ---
 
 ## 7. Audit report format
@@ -1390,6 +1431,18 @@ An implementation MAY declare additional directories and include them in evidenc
 ---
 
 ## Appendix B — Change log
+
+### v0.2-draft, revision 2 — 2026-11-26
+
+Proposal. Not yet released. Adds to the 10 October draft below.
+
+**Added.**
+
+- §2.4 Profile declaration: `profile` may be an object naming the profile of each pillar (`{"seo": "core", "aeo": "core", "geo": "extended"}`) as well as a single string. The reference implementation scores SEO and AEO from crawl checks and GEO from measured AI answers; a single profile could not describe it truthfully (ADR Decision 17).
+- §2.4 "What each profile claims": a Core pillar score is a readiness claim, an Extended pillar score an outcome claim. A Core score MUST NOT be described as a measure of ranking, visibility or citation performance. Outcome measurements MAY accompany a Core score as evidence without altering it.
+- New specification `ai-answer-measurement/v0.1`: the measurement contract for citation rate, mention rate and share of voice. Referenced normatively from §2.4.
+
+**Open questions carried by this revision** (see CHANGELOG): the Core pillar cap (95 here; removal was decided on 9 September 2026 and is not yet applied), the field/connected validity window (60 days here; 30 was decided), and the impact band of `aeo.faq_schema`.
 
 ### v0.2-draft — 2026-10-10
 

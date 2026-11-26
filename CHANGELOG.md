@@ -37,10 +37,19 @@ A review of the FixMySEO reference implementation found it followed neither STAN
 - **`geo-scoring` citation-rate `scaling_factor` removed.** The sub-score is the raw rate over measurable observations.
 - **Sample size.** The reference implementation's sweeps (8 to 32 questions per engine) are `exploratory` and labelled so.
 
+### Check list reconciled (editor, 26 November 2026)
+
+- **Added** `seo.single_h1` (Medium), `seo.og_tags` (Low), `seo.image_alt_coverage` (Low), `seo.cwv_lcp` (High), `seo.cwv_inp` (Medium), `seo.cwv_cls` (Medium), `seo.sitemap_noindex_conflict` (Low), `aeo.faq_content` (High), `aeo.question_headings` (Medium). The standard now has 28 checks.
+- **Removed** `aeo.heading_hierarchy`; its `<h1>` rule is now `seo.single_h1`.
+- **Changed** `aeo.direct_answer_opening`: Medium (was High); 20–80 words, no leading question word, a listed verb in the first 15 words (was 40–60 words with a definitional statement); verdicts `pass`/`fail`/`not_checked`; evidence `verb_found` replaces `contains_definition`.
+- **Changed** `seo.robots_indexability`: judged on the home page; other pages may declare `noindex` and are excluded from scoring.
+- **Clarified** §5.3: GEO readiness checks are evidence only when GEO is declared Extended.
+- **§6.8** every check assigned a roll-up rule.
+- Schema and validator updated (28 required checks at `standard`).
+
 ### Open before ratification
 
-- Reconcile the §5 check list with the reference implementation's checks and impact bands (ADR Decision 17, Consequences).
-- Assign a roll-up rule to every §5 check (§6.8).
+- Verify the arXiv and IAB references in `ai-answer-measurement/v0.1`.
 
 ---
 

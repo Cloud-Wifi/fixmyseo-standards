@@ -5,25 +5,47 @@
   "allOf": [
     {
       "if": {
-        "properties": { "level": { "enum": ["standard", "full"] } },
-        "required": ["level"]
+        "properties": {
+          "level": {
+            "enum": [
+              "standard",
+              "full"
+            ]
+          }
+        },
+        "required": [
+          "level"
+        ]
       },
       "then": {
-        "required": ["profile"]
+        "required": [
+          "profile"
+        ]
       }
     },
     {
       "if": {
-        "properties": { "level": { "const": "full" } },
-        "required": ["level"]
+        "properties": {
+          "level": {
+            "const": "full"
+          }
+        },
+        "required": [
+          "level"
+        ]
       },
       "then": {
-        "required": ["confidence", "methodology_ref"],
+        "required": [
+          "confidence",
+          "methodology_ref"
+        ],
         "properties": {
           "checks": {
             "patternProperties": {
               "^(seo|aeo|geo)\\.[a-z0-9_.]+$": {
-                "required": ["measured_at"]
+                "required": [
+                  "measured_at"
+                ]
               }
             }
           }
@@ -50,9 +72,10 @@
             "required": [
               "aeo.article_schema",
               "aeo.direct_answer_opening",
+              "aeo.faq_content",
               "aeo.faq_schema",
-              "aeo.heading_hierarchy",
               "aeo.organization_schema",
+              "aeo.question_headings",
               "geo.about_page_depth",
               "geo.directory_presence",
               "geo.entity_consistency",
@@ -61,11 +84,18 @@
               "geo.review_platform_presence",
               "geo.sameas_authority",
               "seo.canonical_url",
+              "seo.cwv_cls",
+              "seo.cwv_inp",
+              "seo.cwv_lcp",
               "seo.https",
+              "seo.image_alt_coverage",
               "seo.meta_description",
               "seo.mobile_viewport",
+              "seo.og_tags",
               "seo.review_signals",
               "seo.robots_indexability",
+              "seo.single_h1",
+              "seo.sitemap_noindex_conflict",
               "seo.sitemap_present",
               "seo.title_tag"
             ]
@@ -108,7 +138,20 @@
                     "required": [
                       "first_paragraph_text",
                       "word_count",
-                      "contains_definition"
+                      "verb_found"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
+              "aeo.faq_content": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "pair_count"
                     ]
                   }
                 },
@@ -131,13 +174,13 @@
                   "evidence"
                 ]
               },
-              "aeo.heading_hierarchy": {
+              "aeo.organization_schema": {
                 "properties": {
                   "evidence": {
                     "required": [
-                      "h1_count",
-                      "skipped_levels",
-                      "heading_outline"
+                      "schema_found",
+                      "has_name",
+                      "has_url"
                     ]
                   }
                 },
@@ -146,13 +189,11 @@
                   "evidence"
                 ]
               },
-              "aeo.organization_schema": {
+              "aeo.question_headings": {
                 "properties": {
                   "evidence": {
                     "required": [
-                      "schema_found",
-                      "has_name",
-                      "has_url"
+                      "question_heading_count"
                     ]
                   }
                 },
@@ -248,12 +289,68 @@
                   "evidence"
                 ]
               },
+              "seo.cwv_cls": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "metric_value",
+                      "data_source"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
+              "seo.cwv_inp": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "metric_value",
+                      "data_source"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
+              "seo.cwv_lcp": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "metric_value",
+                      "data_source"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
               "seo.https": {
                 "properties": {
                   "evidence": {
                     "required": [
                       "final_url",
                       "final_protocol"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
+              "seo.image_alt_coverage": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "images_total",
+                      "images_with_alt"
                     ]
                   }
                 },
@@ -289,6 +386,21 @@
                   "evidence"
                 ]
               },
+              "seo.og_tags": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "og_title_present",
+                      "og_description_present",
+                      "og_image_present"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
               "seo.robots_indexability": {
                 "properties": {
                   "evidence": {
@@ -296,6 +408,32 @@
                       "robots_txt_disallows",
                       "meta_robots_directives",
                       "x_robots_tag"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
+              "seo.single_h1": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "h1_count"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "evidence"
+                ]
+              },
+              "seo.sitemap_noindex_conflict": {
+                "properties": {
+                  "evidence": {
+                    "required": [
+                      "conflicting_urls"
                     ]
                   }
                 },
@@ -468,9 +606,6 @@
             "evidence": {
               "additionalProperties": true,
               "properties": {
-                "contains_definition": {
-                  "type": "boolean"
-                },
                 "first_paragraph_text": {
                   "type": [
                     "string",
@@ -480,6 +615,9 @@
                 "word_count": {
                   "minimum": 0,
                   "type": "integer"
+                },
+                "verb_found": {
+                  "type": "boolean"
                 }
               },
               "type": "object"
@@ -489,7 +627,39 @@
               "type": "string"
             },
             "verdict": {
-              "description": "Verdict for check aeo.direct_answer_opening. One of: pass, warning, fail, not_checked.",
+              "description": "Verdict for check aeo.direct_answer_opening. One of: pass, fail, not_checked.",
+              "enum": [
+                "pass",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "aeo.faq_content": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "pair_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check aeo.faq_content. One of: pass, warning, fail, not_checked.",
               "enum": [
                 "pass",
                 "warning",
@@ -540,56 +710,6 @@
           ],
           "type": "object"
         },
-        "aeo.heading_hierarchy": {
-          "additionalProperties": true,
-          "properties": {
-            "evidence": {
-              "additionalProperties": true,
-              "properties": {
-                "h1_count": {
-                  "minimum": 0,
-                  "type": "integer"
-                },
-                "heading_outline": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
-                "skipped_levels": {
-                  "items": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "maxItems": 2,
-                    "minItems": 2,
-                    "type": "array"
-                  },
-                  "type": "array"
-                }
-              },
-              "type": "object"
-            },
-            "truncation_reason": {
-              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
-              "type": "string"
-            },
-            "verdict": {
-              "description": "Verdict for check aeo.heading_hierarchy. One of: pass, warning, fail, not_checked.",
-              "enum": [
-                "pass",
-                "warning",
-                "fail",
-                "not_checked"
-              ],
-              "type": "string"
-            }
-          },
-          "required": [
-            "verdict"
-          ],
-          "type": "object"
-        },
         "aeo.organization_schema": {
           "additionalProperties": true,
           "properties": {
@@ -616,6 +736,39 @@
               "description": "Verdict for check aeo.organization_schema. One of: pass, fail, not_checked.",
               "enum": [
                 "pass",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "aeo.question_headings": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "question_heading_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check aeo.question_headings. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
                 "fail",
                 "not_checked"
               ],
@@ -819,6 +972,58 @@
           ],
           "type": "object"
         },
+        "geo.inbound_citation_velocity": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "citation_count_current": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "citation_count_prior_period": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "velocity_direction": {
+                  "enum": [
+                    "positive",
+                    "negative",
+                    "flat",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "top_citing_domains": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check geo.inbound_citation_velocity. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
         "geo.llms_txt_present": {
           "additionalProperties": true,
           "properties": {
@@ -842,6 +1047,53 @@
               "description": "Verdict for check geo.llms_txt_present. One of: pass, fail, not_checked.",
               "enum": [
                 "pass",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "geo.review_platform_presence": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "platforms_checked": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "platforms_missing": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "platforms_present": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check geo.review_platform_presence. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
                 "fail",
                 "not_checked"
               ],
@@ -930,6 +1182,120 @@
           ],
           "type": "object"
         },
+        "seo.cwv_cls": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "metric_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "data_source": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.cwv_cls. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "seo.cwv_inp": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "metric_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "data_source": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.cwv_inp. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "seo.cwv_lcp": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "metric_value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "data_source": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.cwv_lcp. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
         "seo.https": {
           "additionalProperties": true,
           "properties": {
@@ -958,6 +1324,43 @@
               "description": "Verdict for check seo.https. One of: pass, fail, not_checked.",
               "enum": [
                 "pass",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "seo.image_alt_coverage": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "images_total": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "images_with_alt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.image_alt_coverage. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
                 "fail",
                 "not_checked"
               ],
@@ -1042,6 +1445,103 @@
           ],
           "type": "object"
         },
+        "seo.og_tags": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "og_title_present": {
+                  "type": "boolean"
+                },
+                "og_description_present": {
+                  "type": "boolean"
+                },
+                "og_image_present": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.og_tags. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "seo.review_signals": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "average_rating": {
+                  "maximum": 5,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "rating_trend_90d": {
+                  "enum": [
+                    "positive",
+                    "negative",
+                    "flat",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "response_rate": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "response_time_hours": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "review_count": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "review_velocity_30d": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.review_signals. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
         "seo.robots_indexability": {
           "additionalProperties": true,
           "properties": {
@@ -1075,6 +1575,73 @@
               "enum": [
                 "pass",
                 "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "seo.single_h1": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "h1_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.single_h1. One of: pass, warning, fail, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
+                "fail",
+                "not_checked"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "type": "object"
+        },
+        "seo.sitemap_noindex_conflict": {
+          "additionalProperties": true,
+          "properties": {
+            "evidence": {
+              "additionalProperties": true,
+              "properties": {
+                "conflicting_urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "type": "object"
+            },
+            "truncation_reason": {
+              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Verdict for check seo.sitemap_noindex_conflict. One of: pass, warning, not_checked.",
+              "enum": [
+                "pass",
+                "warning",
                 "not_checked"
               ],
               "type": "string"
@@ -1162,85 +1729,6 @@
           "required": [
             "verdict"
           ],
-          "type": "object"
-        },
-        "geo.inbound_citation_velocity": {
-          "additionalProperties": true,
-          "properties": {
-            "evidence": {
-              "additionalProperties": true,
-              "properties": {
-                "citation_count_current": { "minimum": 0, "type": "integer" },
-                "citation_count_prior_period": { "minimum": 0, "type": "integer" },
-                "velocity_direction": { "enum": ["positive", "negative", "flat", "unknown"], "type": "string" },
-                "top_citing_domains": { "items": { "type": "string" }, "type": "array" }
-              },
-              "type": "object"
-            },
-            "truncation_reason": {
-              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
-              "type": "string"
-            },
-            "verdict": {
-              "description": "Verdict for check geo.inbound_citation_velocity. One of: pass, warning, fail, not_checked.",
-              "enum": ["pass", "warning", "fail", "not_checked"],
-              "type": "string"
-            }
-          },
-          "required": ["verdict"],
-          "type": "object"
-        },
-        "geo.review_platform_presence": {
-          "additionalProperties": true,
-          "properties": {
-            "evidence": {
-              "additionalProperties": true,
-              "properties": {
-                "platforms_checked": { "items": { "type": "string" }, "type": "array" },
-                "platforms_missing": { "items": { "type": "string" }, "type": "array" },
-                "platforms_present": { "items": { "type": "string" }, "type": "array" }
-              },
-              "type": "object"
-            },
-            "truncation_reason": {
-              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
-              "type": "string"
-            },
-            "verdict": {
-              "description": "Verdict for check geo.review_platform_presence. One of: pass, warning, fail, not_checked.",
-              "enum": ["pass", "warning", "fail", "not_checked"],
-              "type": "string"
-            }
-          },
-          "required": ["verdict"],
-          "type": "object"
-        },
-        "seo.review_signals": {
-          "additionalProperties": true,
-          "properties": {
-            "evidence": {
-              "additionalProperties": true,
-              "properties": {
-                "average_rating": { "maximum": 5, "minimum": 0, "type": "number" },
-                "rating_trend_90d": { "enum": ["positive", "negative", "flat", "unknown"], "type": "string" },
-                "response_rate": { "maximum": 100, "minimum": 0, "type": "number" },
-                "response_time_hours": { "minimum": 0, "type": "number" },
-                "review_count": { "minimum": 0, "type": "integer" },
-                "review_velocity_30d": { "type": "integer" }
-              },
-              "type": "object"
-            },
-            "truncation_reason": {
-              "description": "Required when verdict is 'not_checked' due to truncation (spec §8.3).",
-              "type": "string"
-            },
-            "verdict": {
-              "description": "Verdict for check seo.review_signals. One of: pass, warning, fail, not_checked.",
-              "enum": ["pass", "warning", "fail", "not_checked"],
-              "type": "string"
-            }
-          },
-          "required": ["verdict"],
           "type": "object"
         }
       },
@@ -1376,29 +1864,60 @@
     },
     "standard_version": {
       "description": "The standard version this audit conforms to.",
-      "enum": ["0.1", "0.2-draft"],
+      "enum": [
+        "0.1",
+        "0.2-draft"
+      ],
       "type": "string"
     },
     "profile": {
       "description": "Conformance profile. 'core' scores the lab checks (a readiness claim). 'extended' adds sub-score families, field data, and weight renormalization (an outcome claim). Both score 0-100. Required at 'standard' and 'full' levels (spec §2.4).",
       "oneOf": [
-        { "type": "string", "enum": ["core", "extended"] },
+        {
+          "type": "string",
+          "enum": [
+            "core",
+            "extended"
+          ]
+        },
         {
           "type": "object",
           "description": "Profile of each pillar, when they differ (spec §2.4, ADR Decision 17).",
-          "required": ["seo", "aeo", "geo"],
+          "required": [
+            "seo",
+            "aeo",
+            "geo"
+          ],
           "additionalProperties": false,
           "properties": {
-            "seo": { "enum": ["core", "extended"] },
-            "aeo": { "enum": ["core", "extended"] },
-            "geo": { "enum": ["core", "extended"] }
+            "seo": {
+              "enum": [
+                "core",
+                "extended"
+              ]
+            },
+            "aeo": {
+              "enum": [
+                "core",
+                "extended"
+              ]
+            },
+            "geo": {
+              "enum": [
+                "core",
+                "extended"
+              ]
+            }
           }
         }
       ]
     },
     "confidence": {
       "description": "Evidence completeness indicator. 'high' = all in-scope checks used primary detection method. 'low' = one or more checks used a proxy/fallback, or audit is partial. Required at 'full' level (spec §7.4).",
-      "enum": ["high", "low"],
+      "enum": [
+        "high",
+        "low"
+      ],
       "type": "string"
     },
     "methodology_ref": {

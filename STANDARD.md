@@ -106,9 +106,10 @@ checks:
     verdicts: [pass, fail, not_checked]
     evidence_required: [robots_txt_disallows, meta_robots_directives, x_robots_tag]
     description: >
-      The audited URL MUST NOT be blocked from indexing by any of the three
+      The home page MUST NOT be blocked from indexing by any of the three
       robots signals: robots.txt Disallow, <meta name="robots"> noindex,
-      or X-Robots-Tag header noindex.
+      or X-Robots-Tag header noindex. Other pages may declare noindex; they
+      are then excluded from scoring (§6.8).
 
   seo.sitemap_present:
     pillar: seo
@@ -146,6 +147,94 @@ checks:
       implementation measures and reports but cannot solicit or post reviews
       on the operator's behalf.
 
+  seo.single_h1:
+    pillar: seo
+    measurement_type: lab
+    action_category: draft_handoff
+    impact: medium
+    detection: dom_structure
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [h1_count]
+    description: >
+      The document SHOULD contain exactly one <h1>. Fail for none; warning
+      for more than one.
+
+  seo.og_tags:
+    pillar: seo
+    measurement_type: lab
+    action_category: auto_deployable
+    impact: low
+    detection: html_meta_tag
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [og_title_present, og_description_present, og_image_present]
+    description: >
+      Open Graph og:title, og:description and og:image SHOULD be present
+      with non-empty content. Warning when one or two are present.
+
+  seo.image_alt_coverage:
+    pillar: seo
+    measurement_type: lab
+    action_category: draft_handoff
+    impact: low
+    detection: dom_structure
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [images_total, images_with_alt]
+    description: >
+      At least 80% of <img> elements SHOULD carry a non-empty alt attribute.
+      Warning from 60% to under 80%; fail under 60%. A page with no images
+      passes.
+
+  seo.cwv_lcp:
+    pillar: seo
+    measurement_type: lab
+    action_category: advisory
+    impact: high
+    detection: external_lookup
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [metric_value, data_source]
+    description: >
+      Largest Contentful Paint SHOULD be 2.5 s or less (pass); up to 4.0 s
+      is a warning; above 4.0 s fails. not_checked when no measurement is
+      available.
+
+  seo.cwv_inp:
+    pillar: seo
+    measurement_type: lab
+    action_category: advisory
+    impact: medium
+    detection: external_lookup
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [metric_value, data_source]
+    description: >
+      Interaction to Next Paint SHOULD be 200 ms or less (pass); up to
+      500 ms is a warning; above 500 ms fails. not_checked when no
+      measurement is available.
+
+  seo.cwv_cls:
+    pillar: seo
+    measurement_type: lab
+    action_category: advisory
+    impact: medium
+    detection: external_lookup
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [metric_value, data_source]
+    description: >
+      Cumulative Layout Shift SHOULD be 0.1 or less (pass); up to 0.25 is a
+      warning; above 0.25 fails. not_checked when no measurement is
+      available.
+
+  seo.sitemap_noindex_conflict:
+    pillar: seo
+    measurement_type: lab
+    action_category: advisory
+    impact: low
+    detection: composite
+    verdicts: [pass, warning, not_checked]
+    evidence_required: [conflicting_urls]
+    description: >
+      A sitemap SHOULD NOT list URLs that declare noindex. Warning when it
+      does; this check never fails.
+
   aeo.faq_schema:
     pillar: aeo
     measurement_type: lab
@@ -159,31 +248,19 @@ checks:
       is structured as question-answer pairs. Warning is emitted when FAQ
       content is detected heuristically but no schema is attached.
 
-  aeo.heading_hierarchy:
-    pillar: aeo
-    measurement_type: lab
-    action_category: auto_deployable
-    impact: medium
-    detection: dom_structure
-    verdicts: [pass, warning, fail, not_checked]
-    evidence_required: [h1_count, skipped_levels, heading_outline]
-    description: >
-      The document SHOULD contain exactly one <h1>. Heading levels SHOULD
-      NOT skip (e.g., <h2> directly followed by <h4>). Warning is emitted
-      for skipped levels; fail is emitted for zero or multiple <h1>.
-
   aeo.direct_answer_opening:
     pillar: aeo
     measurement_type: lab
     action_category: draft_handoff
-    impact: high
+    impact: medium
     detection: content_analysis
-    verdicts: [pass, warning, fail, not_checked]
-    evidence_required: [first_paragraph_text, word_count, contains_definition]
+    verdicts: [pass, fail, not_checked]
+    evidence_required: [first_paragraph_text, word_count, verb_found]
     description: >
-      The first paragraph of primary content SHOULD directly answer the
-      page's implicit question within 40 to 60 words and SHOULD contain
-      at least one definitional statement.
+      The home page's opening paragraph SHOULD be 20 to 80 words, SHOULD NOT
+      start with a question word, and SHOULD contain a clear verb (is, are,
+      has, offers, provides, helps, makes, builds, delivers, ...) in its
+      first 15 words.
 
   aeo.article_schema:
     pillar: aeo
@@ -209,6 +286,33 @@ checks:
     description: >
       Organization or LocalBusiness schema SHOULD be present somewhere
       on the site (typically the homepage) with at least name and url.
+
+  aeo.faq_content:
+    pillar: aeo
+    measurement_type: lab
+    action_category: draft_handoff
+    impact: high
+    detection: content_analysis
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [pair_count]
+    description: >
+      The site SHOULD have visible question-and-answer content. The count is
+      the higher of the page's visible question-answer pairs and the
+      questions declared in its FAQPage schema: 8 or more passes, 3 to 7 is
+      a warning, fewer than 3 fails.
+
+  aeo.question_headings:
+    pillar: aeo
+    measurement_type: lab
+    action_category: draft_handoff
+    impact: medium
+    detection: dom_structure
+    verdicts: [pass, warning, fail, not_checked]
+    evidence_required: [question_heading_count]
+    description: >
+      <h2>, <h3> or <h4> headings phrased as questions (starting with a
+      question word or ending in "?"). Counted across the site: 3 or more
+      passes, 1 or 2 is a warning, none fails.
 
   geo.llms_txt_present:
     pillar: geo
@@ -338,11 +442,19 @@ conformance_levels:
       - checks.seo.robots_indexability
       - checks.seo.sitemap_present
       - checks.seo.review_signals
+      - checks.seo.single_h1
+      - checks.seo.og_tags
+      - checks.seo.image_alt_coverage
+      - checks.seo.cwv_lcp
+      - checks.seo.cwv_inp
+      - checks.seo.cwv_cls
+      - checks.seo.sitemap_noindex_conflict
       - checks.aeo.faq_schema
-      - checks.aeo.heading_hierarchy
       - checks.aeo.direct_answer_opening
       - checks.aeo.article_schema
       - checks.aeo.organization_schema
+      - checks.aeo.faq_content
+      - checks.aeo.question_headings
       - checks.geo.llms_txt_present
       - checks.geo.sameas_authority
       - checks.geo.directory_presence
@@ -462,7 +574,7 @@ An audit report that claims conformance MUST declare its level. The three levels
 
 **Minimal.** The audit report parses against the JSON Schema, contains `standard_version`, `audited_url`, `timestamp`, and at least one valid check entry with a valid verdict.
 
-**Standard.** All twenty launch checks are present. Each check contains a valid verdict from its declared verdict set. The four `minimal`-level fields are present.
+**Standard.** All twenty-eight checks are present. Each check contains a valid verdict from its declared verdict set. The four `minimal`-level fields are present.
 
 **Full.** The `standard` level, plus: every check contains the evidence fields declared as `evidence_required`; scoring is present and reproducible from the verdicts using the formulas defined in this document; methodology metadata (engine version, data sources, timestamps per external lookup) is present and complete.
 
@@ -685,11 +797,11 @@ This section is normative. Each check defines a detection method, a verdict rule
 
 #### 5.1.6 seo.robots_indexability
 
-**Detection.** Composite. The implementation inspects three signals in order: robots.txt at the site root, `<meta name="robots">` in the audited document, and the `X-Robots-Tag` response header.
+**Detection.** Composite. The implementation inspects three signals in order: robots.txt at the site root, `<meta name="robots">` in the document, and the `X-Robots-Tag` response header. In a multi-page audit the verdict is the home page's (roll-up `homepage_primary`, §6.8). Other pages MAY declare `noindex` (a login page, an app screen); such pages are excluded from scoring, not failed.
 
 **Verdict rules.**
-- `pass` — none of the three signals disallow indexing for the audited URL.
-- `fail` — any of the three signals disallows indexing.
+- `pass` — none of the three signals disallows indexing of the home page (or, in a single-URL audit, the audited URL).
+- `fail` — any of the three signals disallows it.
 - `not_checked` — one or more signals could not be retrieved (network error, non-parseable robots.txt).
 
 **Evidence required at full level.**
@@ -755,6 +867,119 @@ This section is normative. Each check defines a detection method, a verdict rule
 
 ---
 
+#### 5.1.9 seo.single_h1
+
+**Detection.** DOM structure.
+
+**Verdict rules.**
+- `pass` — exactly one `<h1>` is present.
+- `warning` — more than one `<h1>` is present.
+- `fail` — no `<h1>` is present.
+- `not_checked` — the document could not be parsed as HTML.
+
+**Evidence required at full level.**
+- `h1_count` — integer.
+
+**Impact.** Medium.
+
+**Action category.** draft_handoff.
+
+**Note.** Before v0.2 this rule was part of `aeo.heading_hierarchy`, which v0.2 removes (ADR Decision 17).
+
+**Informative references.** WHATWG HTML §4.3.6.
+
+---
+
+#### 5.1.10 seo.og_tags
+
+**Detection.** HTML meta tags.
+
+**Verdict rules.**
+- `pass` — `og:title`, `og:description` and `og:image` are all present with non-empty `content`.
+- `warning` — one or two of them are present.
+- `fail` — none is present.
+- `not_checked` — the document could not be parsed as HTML.
+
+**Evidence required at full level.**
+- `og_title_present`, `og_description_present`, `og_image_present` — booleans.
+
+**Impact.** Low.
+
+**Action category.** auto_deployable.
+
+**Informative references.** The Open Graph protocol (ogp.me).
+
+---
+
+#### 5.1.11 seo.image_alt_coverage
+
+**Detection.** DOM structure.
+
+**Verdict rules.**
+- `pass` — the page has no `<img>` elements, or at least 80% of them carry a non-empty `alt` attribute.
+- `warning` — 60% to under 80% do.
+- `fail` — under 60% do.
+- `not_checked` — the document could not be parsed as HTML.
+
+**Evidence required at full level.**
+- `images_total`, `images_with_alt` — integers.
+
+**Impact.** Low.
+
+**Action category.** draft_handoff.
+
+**Informative references.** WCAG 2.2 SC 1.1.1.
+
+---
+
+#### 5.1.12 seo.cwv_lcp, seo.cwv_inp, seo.cwv_cls
+
+**Detection.** External lookup of Core Web Vitals for the audited URL (for example Google's PageSpeed Insights). One lookup per audit.
+
+**Verdict rules.** Google's published thresholds:
+
+| Check | `pass` | `warning` | `fail` |
+| --- | --- | --- | --- |
+| `seo.cwv_lcp` (Largest Contentful Paint) | ≤ 2.5 s | ≤ 4.0 s | > 4.0 s |
+| `seo.cwv_inp` (Interaction to Next Paint) | ≤ 200 ms | ≤ 500 ms | > 500 ms |
+| `seo.cwv_cls` (Cumulative Layout Shift) | ≤ 0.1 | ≤ 0.25 | > 0.25 |
+
+`not_checked` when no measurement is available (no lookup service configured, the service failed, or it returned no value for the metric). An unmeasured metric MUST NOT be scored.
+
+**Evidence required at full level.**
+- `metric_value` — the measured value in the unit above.
+- `data_source` — the service, and whether the value is lab or field data.
+
+**Impact.** LCP High; INP and CLS Medium.
+
+**Action category.** advisory.
+
+**Informative references.** web.dev, "Web Vitals"; Google Search Central, "Understanding Core Web Vitals and Google search results".
+
+---
+
+#### 5.1.13 seo.sitemap_noindex_conflict
+
+**Detection.** Composite: the URLs listed in the site's sitemaps, compared with the indexability of the crawled pages.
+
+**Verdict rules.**
+- `pass` — no crawled page that a sitemap lists declares `noindex`.
+- `warning` — one or more do.
+- `not_checked` — no sitemap was found.
+
+This check has no `fail` verdict: the contradiction confuses crawlers but does not block indexing of the rest of the site.
+
+**Evidence required at full level.**
+- `conflicting_urls` — array of the listed URLs that declare `noindex`.
+
+**Impact.** Low.
+
+**Action category.** advisory.
+
+**Informative references.** sitemaps.org protocol 0.9; Google Search Central, "Build and submit a sitemap".
+
+---
+
 ### 5.2 AEO checks
 
 #### 5.2.1 aeo.faq_schema
@@ -781,53 +1006,33 @@ This section is normative. Each check defines a detection method, a verdict rule
 
 ---
 
-#### 5.2.2 aeo.heading_hierarchy
+#### 5.2.2 aeo.direct_answer_opening
 
-**Detection.** DOM structure.
-
-**Verdict rules.**
-- `pass` — exactly one `<h1>` is present, and no heading level is skipped when traversing the document in source order.
-- `warning` — exactly one `<h1>` is present, but one or more heading levels are skipped.
-- `fail` — zero `<h1>` or more than one `<h1>`.
-- `not_checked` — the document could not be parsed as HTML.
-
-**Evidence required at full level.**
-- `h1_count` — integer.
-- `skipped_levels` — array of parent-child pairs where a level was skipped, e.g., `[["h2", "h4"]]`.
-- `heading_outline` — ordered array of heading levels in source order.
-
-**Impact.** Medium.
-
-**Action category.** auto_deployable.
-
-**Informative references.** WHATWG HTML §4.3.6; WCAG 2.2 SC 1.3.1 and 2.4.6.
-
----
-
-#### 5.2.3 aeo.direct_answer_opening
-
-**Detection.** Content analysis. The implementation extracts the first paragraph of primary content (after heuristic removal of navigation, advertising, and boilerplate) and evaluates it against three criteria.
+**Detection.** Content analysis of the home page (roll-up `homepage_primary`, §6.8). The opening is the first non-empty paragraph that is not inside the site header, navigation, footer or an aside. A `<header>` that contains the page's `<h1>` is the page's hero, not site chrome: the paragraph under the headline counts.
 
 **Verdict rules.**
-- `pass` — the first paragraph is 40–60 words inclusive AND contains at least one definitional statement (identified by presence of a form-of-be verb linking the page's apparent subject to a predicate, e.g., "X is a Y that…").
-- `warning` — the first paragraph is present but either outside the word band OR lacking a definitional statement.
-- `fail` — no identifiable first paragraph (body content is a list, a form, or purely navigational).
+- `pass` — the opening is 20 to 80 words inclusive, does not start with a question word, and contains one of these verbs in its first 15 words: is, are, was, were, be, been, being, have, has, had, do, does, did, provide(s), offer(s), help(s), specialise/specialize, create(s), build(s), deliver(s), make(s).
+- `fail` — no opening paragraph is found, or it fails any rule above. The finding states which rule.
 - `not_checked` — primary content could not be identified.
+
+The simplest passing form starts with the subject's name: "Acme is accounting software for freelancers that…".
 
 **Evidence required at full level.**
 - `first_paragraph_text` — the extracted paragraph text.
 - `word_count` — integer.
-- `contains_definition` — boolean.
+- `verb_found` — boolean.
 
-**Impact.** High.
+**Impact.** Medium.
 
 **Action category.** draft_handoff.
 
-**Informative references.** Liu et al. (2023), "GEO: Generative Engine Optimization", arXiv:2311.09735; BrightEdge, "Featured Snippet Research Report" (2022).
+**Note.** v0.1.1 required 40–60 words and "a definitional statement". v0.2 adopts the reference implementation's rule because each part of it can be tested mechanically (ADR Decision 17).
+
+**Informative references.** Liu et al. (2023), "GEO: Generative Engine Optimization", arXiv:2311.09735.
 
 ---
 
-#### 5.2.4 aeo.article_schema
+#### 5.2.3 aeo.article_schema
 
 **Detection.** JSON-LD parse.
 
@@ -848,7 +1053,7 @@ This section is normative. Each check defines a detection method, a verdict rule
 
 ---
 
-#### 5.2.5 aeo.organization_schema
+#### 5.2.4 aeo.organization_schema
 
 **Detection.** JSON-LD parse. The check applies site-wide; the implementation MAY satisfy this check by retrieving the site's homepage in addition to the audited URL.
 
@@ -870,7 +1075,53 @@ This section is normative. Each check defines a detection method, a verdict rule
 
 ---
 
+#### 5.2.5 aeo.faq_content
+
+**Detection.** Content analysis and JSON-LD parse. The implementation counts visible question-and-answer pairs in the page's HTML and the `Question` entries with a non-empty `acceptedAnswer` in any `FAQPage` schema, and takes the higher count.
+
+**Verdict rules.**
+- `pass` — 8 or more pairs.
+- `warning` — 3 to 7 pairs.
+- `fail` — fewer than 3 pairs.
+- `not_checked` — the document could not be parsed as HTML.
+
+**Evidence required at full level.**
+- `pair_count` — integer.
+
+**Impact.** High.
+
+**Action category.** draft_handoff.
+
+**Note.** Visible questions and answers are what AI engines lift. This check scores the content; `aeo.faq_schema` scores the markup that declares it.
+
+**Informative references.** schema.org FAQPage; Liu et al. (2023), arXiv:2311.09735.
+
+---
+
+#### 5.2.6 aeo.question_headings
+
+**Detection.** DOM structure. A question heading is an `<h2>`, `<h3>` or `<h4>` whose text starts with a question word (who, what, where, when, why, how, can, does, do, is, are, will, should, could, would, has, have, which, whose, whom) or ends with "?".
+
+**Verdict rules.** Counted across the site (roll-up `aggregate`, §6.8):
+- `pass` — 3 or more question headings.
+- `warning` — 1 or 2.
+- `fail` — none.
+- `not_checked` — no document could be parsed as HTML.
+
+**Evidence required at full level.**
+- `question_heading_count` — integer.
+
+**Impact.** Medium.
+
+**Action category.** draft_handoff.
+
+**Informative references.** Google Search Central, "People Also Ask"; the phrasing of questions to AI assistants.
+
+---
+
 ### 5.3 GEO checks
+
+**Profiles.** These seven checks are GEO's readiness checks. A report that declares GEO under the Core profile scores them by §6.4. A report that declares GEO under the Extended profile (as the reference implementation does) scores GEO from measured outcomes and reports these checks as evidence only: they MUST NOT then alter the GEO pillar score (§2.4).
 
 #### 5.3.1 geo.llms_txt_present
 
@@ -1054,8 +1305,12 @@ This subsection is non-normative. It consolidates every numeric threshold declar
 | seo.review_signals | Review count | ≥ 25 → `pass` threshold; < 10 → `fail` threshold |
 | seo.review_signals | Response rate | ≥ 80% → `pass` threshold; < 20% → `fail` threshold |
 | aeo.faq_schema | FAQPage question count | ≥ 2 `mainEntity` questions → `pass` |
-| aeo.heading_hierarchy | `<h1>` count | exactly 1 → `pass`; 0 or > 1 → `fail` |
-| aeo.direct_answer_opening | First-paragraph word count | 40–60 words → `pass` (with definition); outside → `warning` |
+| seo.single_h1 | `<h1>` count | exactly 1 → `pass`; > 1 → `warning`; 0 → `fail` |
+| seo.image_alt_coverage | Share of images with alt text | ≥ 80% → `pass`; 60–79% → `warning`; < 60% → `fail` |
+| seo.cwv_lcp / inp / cls | Core Web Vitals | see §5.1.12 |
+| aeo.faq_content | Question-answer pairs | ≥ 8 → `pass`; 3–7 → `warning`; < 3 → `fail` |
+| aeo.question_headings | Question headings across the site | ≥ 3 → `pass`; 1–2 → `warning`; 0 → `fail` |
+| aeo.direct_answer_opening | Opening paragraph | 20–80 words, no leading question word, a listed verb in the first 15 words → `pass`; otherwise `fail` |
 | geo.sameas_authority | Authoritative `sameAs` URLs | ≥ 2 from the authoritative-domain list (Appendix A.3) → `pass`; 1 → `warning` |
 | geo.about_page_depth | About-page word count | ≥ 300 words substantive → `pass`; < 300 → `warning` |
 
@@ -1146,7 +1401,18 @@ A multi-page audit MUST reduce each check to **one site-level verdict** before a
 
 Pages that return an error, or that declare `noindex`, MUST be excluded from roll-up: they are not offered to search or AI engines and say nothing about the site's readiness. The assignment of rules to checks is part of the scoring methodology and falls under `methodology_ref` (§7.4): changing it MUST increment the reference.
 
-*Status: proposal. The reference implementation applies these rules today (its engine reports methodology `5.0`); the assignment of a rule to each §5 check is to be fixed in this section before ratification.*
+**Assignment.** Each check's roll-up rule (editor's decision, 26 November 2026; these are the reference implementation's assignments):
+
+| Rule | Checks |
+| --- | --- |
+| `site_wide` | `seo.https`, `seo.mobile_viewport`, `seo.sitemap_noindex_conflict`, `geo.sameas_authority` |
+| `homepage_primary` | `seo.robots_indexability`, `aeo.direct_answer_opening`, `aeo.organization_schema` |
+| `page_average` | `seo.title_tag`, `seo.meta_description`, `seo.canonical_url`, `seo.single_h1`, `seo.og_tags`, `seo.image_alt_coverage` |
+| `best_page` | `aeo.faq_content`, `aeo.faq_schema`, `aeo.article_schema`, `geo.directory_presence`, `geo.about_page_depth` |
+| `aggregate` | `aeo.question_headings` |
+| `external_lookup` | `seo.cwv_lcp`, `seo.cwv_inp`, `seo.cwv_cls`, `seo.sitemap_present`, `seo.review_signals`, `geo.llms_txt_present`, `geo.entity_consistency`, `geo.review_platform_presence`, `geo.inbound_citation_velocity` |
+
+`aeo.article_schema` takes `best_page` because it applies only to editorial pages; a site with no editorial page reports it `not_checked`. A check added in a later version MUST be assigned a rule when it is added.
 
 ---
 
@@ -1232,7 +1498,7 @@ The `overall_score_semantics` requirement exists to prevent the score from being
 
 ### 7.3 Non-standard check extensions
 
-Implementations MAY include additional checks beyond the twenty defined here. Such checks MUST be namespaced outside the three pillar prefixes (for example, `ext.vendor.custom_check`). Non-standard checks MUST NOT contribute to pillar or overall scores. A validator encountering a non-standard check will emit an `info`-severity finding, not an error.
+Implementations MAY include additional checks beyond the twenty-eight defined here. Such checks MUST be namespaced outside the three pillar prefixes (for example, `ext.vendor.custom_check`). Non-standard checks MUST NOT contribute to pillar or overall scores. A validator encountering a non-standard check will emit an `info`-severity finding, not an error.
 
 ### 7.4 Confidence and methodology reference
 
@@ -1444,7 +1710,7 @@ Proposal. Not yet released. Adds to the 10 October draft below.
 
 **Resolved in this revision** (editor's decisions of 9 September 2026, confirmed 26 November 2026): the pillar cap of 95 is removed, and both profiles score 0–100 (§6.4, §6.7; front matter `pillar_formula` and `pillar_cap`); the validity window for `field` and `connected` verdicts is 30 days, not 60 (§8.6). **Breaking:** a v0.1.x report rescored under v0.2 rises by a factor of 100/95.
 
-**Still open:** reconciliation of the §5 check list and impact bands with the reference implementation, and the assignment of a roll-up rule to each check (§6.8).
+**Check list reconciled** (editor's answers, 26 November 2026): added `seo.single_h1`, `seo.og_tags`, `seo.image_alt_coverage`, `seo.cwv_lcp`, `seo.cwv_inp`, `seo.cwv_cls`, `seo.sitemap_noindex_conflict`, `aeo.faq_content`, `aeo.question_headings`; removed `aeo.heading_hierarchy` (its `<h1>` rule moves to `seo.single_h1`); `aeo.direct_answer_opening` lowered to Medium and its rule replaced with the reference implementation's (20–80 words, no leading question word, a listed verb in the first 15 words); `seo.robots_indexability` judged on the home page; GEO readiness checks are evidence only when GEO is declared Extended; every check assigned a roll-up rule (§6.8). The standard now has twenty-eight checks.
 
 ### v0.2-draft — 2026-10-10
 

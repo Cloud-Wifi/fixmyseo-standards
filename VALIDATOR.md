@@ -298,9 +298,9 @@ Each rule specification below contains:
 
 **Enforces.** STANDARD.md §2.3 (Conformance levels).
 
-**Trigger.** The audit declares or is validated at the `standard` or `full` level but does not contain all 17 core checks. When this rule fires at the `standard` level or higher, `schema-conformance` will also have fired; this rule provides a human-readable summary.
+**Trigger.** The audit declares or is validated at the `standard` or `full` level but does not contain all 28 core checks. When this rule fires at the `standard` level or higher, `schema-conformance` will also have fired; this rule provides a human-readable summary.
 
-**Finding message template.** `Audit declares level '<level>' but contains <count> of 20 required core checks. Missing: <comma_separated_list>.`
+**Finding message template.** `Audit declares level '<level>' but contains <count> of 28 required core checks. Missing: <comma_separated_list>.`
 
 ### 3.8 unknown-check
 
